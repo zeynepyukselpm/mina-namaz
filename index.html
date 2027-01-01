@@ -1,231 +1,31 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="tr">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#7A1E43" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Mina Namaz" />
-  <meta name="application-name" content="Mina Namaz" />
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Mina Namaz</title>
-
-  <link rel="manifest" href="./manifest.json" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,600;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css" />
+  <meta name="application-name" content="Mina Namaz" />
+  <meta name="apple-mobile-web-app-title" content="Mina Namaz" />
+  <meta name="theme-color" content="#7A1E43" />
+  <link rel="manifest" href="/manifest.json?v=3" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=3" />
+  <link rel="apple-touch-icon" sizes="192x192" href="/icon-192.png?v=3" />
+  <link rel="stylesheet" href="/styles.css?v=3" />
 </head>
 <body>
-  <div id="app" class="app-shell">
-    <header class="top-header">
-      <div class="brand-row">
-        <img class="brand-mark-img" src="./icon-192.png" alt="Mina Namaz" />
-        <div class="brand-text">
-          <span class="brand-title">Mina Namaz</span>
-          <span class="brand-sub" id="syncStatusBadge">Yerel Hafıza Aktif</span>
-        </div>
-      </div>
-      <div class="header-actions">
-        <button type="button" class="chip-btn" id="btnQuickSync" title="Senkronize Et">↻</button>
-        <button type="button" class="chip-btn" id="btnOpenCalc">Kaza Hesapla</button>
+  <div class="wrap">
+    <header class="header">
+      <img class="brand-icon" src="/icon-192.png?v=3" alt="Mina Namaz" />
+      <div>
+        <h1>Mina Namaz</h1>
+        <p id="greeting" class="greeting">Selamünaleyküm Misafir</p>
       </div>
     </header>
-
-    <section class="greeting-section">
-      <h1 class="greeting-title">
-        Selamünaleyküm <span class="greeting-name" id="userGreetingName">Misafir</span>
-      </h1>
-      <p class="greeting-sub">Çeteleni doldurmak bir dakikanı bile almaz 🌸</p>
-    </section>
-
-    <div class="reminder-banner hidden" id="reminderBanner" role="alert">
-      <div class="reminder-text">
-        <strong>Hatırlatma</strong>
-        <span>Bugün işaretleme yapmayı unuttun galiba 😊</span>
-      </div>
-      <button type="button" class="btn-soft-sm" id="btnDismissReminder">Kapat</button>
-    </div>
-
-    <main id="tab-cetele" class="tab-view active">
-      <article class="card quote-card">
-        <div class="quote-top">
-          <span class="badge-pill">Günün Vecizesi</span>
-        </div>
-        <blockquote class="quote-text" id="quoteText"></blockquote>
-        <div class="quote-source" id="quoteSource"></div>
-      </article>
-
-      <section class="hero-card">
-        <div class="hero-top">
-          <div>
-            <div class="hero-label">Toplam Kaza İlerlemesi</div>
-            <div class="hero-big" id="heroRemaining">0 vakit kaldı</div>
-            <div class="hero-sub" id="heroSummaryLine">0 / 0 tamamlandı • Son işlem: Henüz yok</div>
-          </div>
-          <div class="streak-pill" id="streakBadge">🔥 0 gün seri</div>
-        </div>
-        <div class="progress-track">
-          <div class="progress-fill" id="heroProgressBar" style="width: 0%"></div>
-        </div>
-        <div class="hero-footer">
-          <span id="heroPercent">%0 tamamlandı</span>
-          <span id="todayMarkedStatus">Bugün henüz işaretlenmedi</span>
-        </div>
-      </section>
-
-      <section class="card batch-card">
-        <div class="batch-row">
-          <button type="button" class="btn-sage" id="btnDayPlus">✓ 1 Günlük Kıldım (+1)</button>
-          <button type="button" class="btn-outline" id="btnDayMinus">-1 Günlük Geri Al</button>
-        </div>
-      </section>
-
-      <section id="vakitList" class="vakit-list"></section>
-    </main>
-
-    <section id="tab-hesapla" class="tab-view">
-      <div class="card">
-        <h2 class="card-title">Kaza Borcu Hesaplama</h2>
-        <p class="card-desc">Cinsiyet, doğum yılı (1950–2027), buluğ çağı yaşı ve kadınlar için aylık hayız düşümü ile net kaza gününü hesaplayın.</p>
-
-        <form id="calcForm" class="form-grid">
-          <div class="field">
-            <label>Cinsiyet</label>
-            <div class="segmented">
-              <button type="button" class="seg-btn active" data-gender="female" id="genderFemale">Kadın</button>
-              <button type="button" class="seg-btn" data-gender="male" id="genderMale">Erkek</button>
-            </div>
-          </div>
-
-          <div class="field-row">
-            <div class="field">
-              <label for="birthYear">Doğum Yılı (1950–2027)</label>
-              <select id="birthYear"></select>
-            </div>
-            <div class="field">
-              <label for="bulugAge">Buluğ çağına girme yaşın kaç olsun?</label>
-              <input type="number" id="bulugAge" min="9" max="18" placeholder="Örn: 9" />
-            </div>
-          </div>
-
-          <div class="field-row">
-            <div class="field">
-              <label for="startYear">Kaza Başlangıç Yılı</label>
-              <select id="startYear"></select>
-            </div>
-            <div class="field">
-              <label for="endYear">Kaza Bitiş Yılı</label>
-              <select id="endYear"></select>
-            </div>
-          </div>
-
-          <div class="field" id="hayizField">
-            <label for="hayizDays">Hayız günün kaç gün? (Her aydan düşülür)</label>
-            <input type="number" id="hayizDays" min="0" max="15" placeholder="Örn: 7" />
-          </div>
-
-          <div class="calc-preview" id="calcPreview">
-            <div><span>Toplam Ay</span><strong id="prevMonths">0</strong></div>
-            <div><span>Hayız Düşümü</span><strong id="prevHayiz">0 gün</strong></div>
-            <div><span>Net Kaza Günü</span><strong id="prevNetDays">0 gün</strong></div>
-          </div>
-
-          <div class="field-row">
-            <button type="submit" class="btn-primary">Borçları Vakitlere Uygula</button>
-            <button type="button" class="btn-outline" id="btnManualTarget">Hedefleri Elle Gir</button>
-          </div>
-        </form>
-      </div>
-    </section>
-
-    <section id="tab-hesap" class="tab-view">
-      <div class="card">
-        <h2 class="card-title">E-posta & Google Senkronizasyon</h2>
-        <p class="card-desc">Verilerinizi yerel hafızada tutun ve hesabınızla bulutta eşitleyin.</p>
-
-        <div class="account-box" id="accountBox">
-          <div>
-            <strong id="accountEmailLabel">Misafir Oturum</strong>
-            <div class="muted-sm" id="accountSyncMeta">Son senkron: Henüz yapılmadı</div>
-          </div>
-          <button type="button" class="btn-soft-sm hidden" id="btnSignOut">Çıkış</button>
-        </div>
-
-        <div class="form-grid" style="margin-top: 12px;">
-          <div class="field">
-            <label for="displayNameInput">Ad Soyad (Karşılama)</label>
-            <input type="text" id="displayNameInput" placeholder="Adınızı yazın" />
-          </div>
-          <div class="field">
-            <label for="emailInput">E-posta Adresi</label>
-            <input type="email" id="emailInput" placeholder="ornek@minakultur.org" />
-          </div>
-          <div class="field-row">
-            <button type="button" class="btn-primary" id="btnEmailSync">E-posta ile Giriş & Senkronize Et</button>
-            <button type="button" class="btn-google" id="btnGoogleSync">G Google ile Giriş</button>
-          </div>
-        </div>
-
-        <div class="cloud-config-box">
-          <div class="cloud-config-title">Firebase / Bulut Uç Noktası (Opsiyonel Canlı Bağlantı)</div>
-          <input type="url" id="cloudEndpointInput" placeholder="https://your-cloud-function-or-supabase-endpoint" />
-          <div class="field-row" style="margin-top: 8px;">
-            <button type="button" class="btn-outline" id="btnSaveEndpoint">Uç Noktayı Kaydet</button>
-            <button type="button" class="btn-outline" id="btnExportJson">JSON Yedek İndir</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="card">
-        <h2 class="card-title">Akşam 21:00 Bildirim Ayarı</h2>
-        <p class="card-desc">Saat 21:00'e kadar o gün hiç işaretleme yapılmadıysa <em>"Bugün işaretleme yapmayı unuttun galiba 😊"</em> bildirimi gönderilir.</p>
-        <div class="field-row">
-          <button type="button" class="btn-sage" id="btnRequestNotif">Bildirim İzni Ver</button>
-          <button type="button" class="btn-outline" id="btnTestNotif">Test Bildirimi Gönder</button>
-        </div>
-        <div class="muted-sm" id="notifStatusText" style="margin-top: 10px;">İzin durumu kontrol ediliyor...</div>
-      </div>
-
-      <div class="card">
-        <h2 class="card-title">Mina Namaz İkon & Kurulum</h2>
-        <div class="install-preview">
-          <img class="phone-icon-img" src="./icon-192.png" alt="Mina Namaz" />
-          <div>
-            <strong>Mina Namaz</strong>
-            <div class="muted-sm">Android: Tarayıcı menüsü → Ana ekrana ekle<br />iPhone: Paylaş → Ana Ekrana Ekle</div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <nav class="bottom-nav" aria-label="Ana menü">
-      <button type="button" class="nav-btn active" data-tab="cetele">
-        <span class="nav-ico">✎</span>
-        <span>Çetele</span>
-      </button>
-      <button type="button" class="nav-btn" data-tab="hesapla">
-        <span class="nav-ico">🗓</span>
-        <span>Hesapla</span>
-      </button>
-      <button type="button" class="nav-btn" data-tab="hesap">
-        <span class="nav-ico">☁</span>
-        <span>Hesap</span>
-      </button>
-    </nav>
-  </div>
-
-  <div class="modal-backdrop hidden" id="editModal">
-    <div class="modal-card">
-      <h3>Vakit Hedeflerini Düzenle</h3>
-      <div id="editModalFields" class="modal-fields"></div>
-      <div class="field-row" style="margin-top: 14px;">
-        <button type="button" class="btn-primary" id="btnSaveModal">Kaydet</button>
-        <button type="button" class="btn-outline" id="btnCloseModal">İptal</button>
-      </div>
+    <main id="vakit-list"></main>
+    <div class="reset-row">
+      <button id="reset-guest" type="button">Misafir Verisini Sıfırla</button>
     </div>
   </div>
-
-  <script src="./app.js"></script>
+  <script src="/app.js?v=3"></script>
 </body>
 </html>
