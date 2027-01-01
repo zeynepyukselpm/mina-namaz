@@ -1,0 +1,24 @@
+{
+  "name": "Mina Namaz",
+  "short_name": "Mina Namaz",
+  "description": "Mina Kültür Merkezi namaz kazası takip uygulaması",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#F5EFE6",
+  "theme_color": "#7A1E43",
+  "lang": "tr",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
