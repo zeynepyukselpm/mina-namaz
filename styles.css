@@ -93,12 +93,6 @@ body {
   padding: 4px 10px;
   border-radius: 999px;
 }
-.vecize-nav { display: flex; gap: 6px; }
-.vecize-nav button {
-  width: 30px; height: 30px; border-radius: 999px;
-  border: 1px solid var(--border); background: var(--surface);
-  color: var(--ink); font-weight: 700; cursor: pointer;
-}
 .vecize-text {
   margin: 0;
   font-family: 'Fraunces', Georgia, serif;
@@ -125,15 +119,6 @@ body {
   font-weight: 700;
   white-space: nowrap;
 }
-.progress-track {
-  height: 9px;
-  background: rgba(255,255,255,0.22);
-  border-radius: 999px;
-  overflow: hidden;
-  margin: 14px 0 8px;
-}
-.progress-fill { height: 100%; width: 0%; background: #fff; border-radius: 999px; transition: width 0.25s ease; }
-.hero-bottom { display: flex; justify-content: space-between; font-size: 0.8rem; opacity: 0.92; }
 .quick-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
 button { font-family: inherit; cursor: pointer; }
 .ok-btn {
@@ -171,7 +156,7 @@ button.primary {
 .vakit-name { font-weight: 800; font-size: 1rem; }
 .vakit-count { font-weight: 800; color: var(--accent); }
 .vakit-sub { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--muted); margin-bottom: 10px; }
-.vakit-actions { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+.vakit-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .vakit-actions .add { background: var(--ok-soft); color: var(--ok); border-color: #B7E2D0; }
 .gender-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
 .gender-btn {
@@ -190,7 +175,7 @@ button.primary {
 .date-block { margin-bottom: 12px; }
 .field-label { display: block; font-size: 0.84rem; font-weight: 700; margin-bottom: 6px; color: var(--ink); }
 .dmy-grid { display: grid; grid-template-columns: 1fr 1.4fr 1fr; gap: 8px; }
-select, input[type="number"] {
+select, #name {
   width: 100%;
   padding: 10px;
   border-radius: 10px;
@@ -210,8 +195,6 @@ select, input[type="number"] {
   gap: 4px;
   font-size: 0.88rem;
 }
-.calc-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; }
-.calc-row input { width: 110px; text-align: right; }
 .setting-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0 14px; font-weight: 600; }
 .notif-status { align-self: center; font-size: 0.84rem; color: var(--muted); }
 .bottom-nav {
@@ -234,3 +217,30 @@ select, input[type="number"] {
 }
 .nav-btn.active { background: var(--soft); color: var(--accent); }
 .hidden { display: none; }
+
+@font-face{font-family:Dancing;src:url("./DancingScript.ttf") format("truetype");font-weight:400 700;font-display:swap}
+.greeting-box>div{min-width:0}
+.greeting-title{font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-size:clamp(1rem,4.7vw,1.35rem);font-weight:800;color:#392620;line-height:1.35}
+.greeting-guest{font:600 1.42em/1.2 Dancing,cursive;color:#842519;overflow-wrap:anywhere}
+.greeting-sub{line-height:1.45}
+.name-row{display:flex;gap:8px;margin:8px 0}
+#name{min-width:0;font-size:16px}
+.vakit-sub{align-items:center;gap:4px;flex-wrap:wrap}
+.vakit-sub strong{font-size:1rem;color:var(--accent);font-variant-numeric:tabular-nums}
+.vakit-count{background:var(--soft);padding:3px 10px;border-radius:18px;font-size:.9rem}
+.hero-meta{margin-top:8px}
+.hero-top{align-items:center}
+button:disabled{opacity:.52;cursor:default}
+.vakit-actions button{min-height:44px}
+.section-sub{line-height:1.5}
+.dmy-grid select{min-width:0}
+#btn-reset-all{color:var(--accent)}
+
+
+.vakit-name{color:var(--accent);font-size:1.13rem}
+.vakit-head{margin-bottom:10px}
+.stamp{display:inline-block;background:var(--soft);color:var(--muted);font-weight:700;border-radius:20px;padding:4px 10px;line-height:1.25}
+.stamp.fresh{color:#216642;background:#e6f4e9}
+.stamp strong{color:inherit;font-size:inherit}
+.vakit-actions button{font-size:.91rem;border-radius:14px}
+.vakit-actions .add{background:#e1efdd;border-color:#c9dfc2;color:#274d35}

@@ -28,7 +28,7 @@ const STORAGE_KEY = "mina_namaz_v4_state";
 function defaultState() {
   const vakit = {};
   for (const v of VAKITLER) {
-    vakit[v.key] = { done: 0, target: 0, lastAt: null };
+    vakit[v.key] = { done: 0, history: [], lastAt: null };
   }
   return {
     vakit,
@@ -36,7 +36,7 @@ function defaultState() {
     lastMarkDate: null,
     reminderEnabled: true,
     reminderDismissedDate: null,
-    vecizeOffset: 0,
+    name: "",
     calc: {
       gender: "female",
       start: { day: "", month: "", year: "" },
@@ -46,8 +46,7 @@ function defaultState() {
   };
 }
 
-function todayKey() {
-  const d = new Date();
+function todayKey(d = new Date()) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
@@ -55,12 +54,6 @@ function dayIndexSinceEpoch() {
   const now = new Date();
   const utc = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
   return Math.floor(utc / 86400000);
-}
-
-function formatDateTime(iso) {
-  if (!iso) return "Henüz işaretleme yapılmadı";
-  const d = new Date(iso);
-  return d.toLocaleString("tr-TR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
 }
 
 function loadState() {
@@ -160,28 +153,10 @@ function syncCalcUI() {
   document.getElementById("calc-months").textContent = `${res.monthsCount} ay`;
   document.getElementById("calc-total-vakit").textContent = `${res.netDays * 5} vakit`;
 
-  const wrap = document.getElementById("calc-inputs");
-  wrap.innerHTML = VAKITLER.map((v) => {
-    const val = res.netDays > 0 ? res.netDays : state.vakit[v.key].target;
-    return `
-      <div class="calc-row">
-        <label for="target-${v.key}">${v.label} Hedefi</label>
-        <input id="target-${v.key}" type="number" min="0" value="${val}" />
-      </div>
-    `;
-  }).join("");
-}
-
-function markStreak() {
-  const today = todayKey();
-  if (state.lastMarkDate !== today) {
-    state.streak = (state.streak || 0) + 1;
-    state.lastMarkDate = today;
-  }
 }
 
 function renderVecize() {
-  const idx = ((dayIndexSinceEpoch() + state.vecizeOffset) % VECIZELER.length + VECIZELER.length) % VECIZELER.length;
+  const idx = dayIndexSinceEpoch() % VECIZELER.length;
   const item = VECIZELER[idx];
   document.getElementById("vecize-text").textContent = item.text;
   document.getElementById("vecize-source").textContent = item.source;
@@ -197,6 +172,7 @@ function renderReminder() {
   banner.classList.toggle("hidden", !(state.reminderEnabled && after21 && !markedToday && !dismissedToday));
   document.getElementById("toggle-reminder").checked = Boolean(state.reminderEnabled);
 
+  if (!banner.classList.contains("hidden")) notifyOnce(today);
   const notifEl = document.getElementById("notif-status");
   if (!("Notification" in window)) {
     notifEl.textContent = "Bu cihazda desteklenmiyor";
@@ -213,48 +189,43 @@ function renderAll() {
   renderVecize();
   renderReminder();
 
-  let totalDone = 0;
-  let totalTarget = 0;
-  let latestIso = null;
-
-  const list = document.getElementById("vakit-list");
-  list.innerHTML = VAKITLER.map((v) => {
-    const item = state.vakit[v.key];
-    totalDone += Number(item.done || 0);
-    totalTarget += Number(item.target || 0);
-    if (item.lastAt && (!latestIso || item.lastAt > latestIso)) latestIso = item.lastAt;
-
-    const pct = item.target > 0 ? Math.min(100, Math.round((item.done / item.target) * 100)) : 0;
-    return `
-      <div class="vakit-card">
-        <div class="vakit-head">
-          <span class="vakit-name">${v.label}</span>
-          <span class="vakit-count">${item.done} / ${item.target}</span>
-        </div>
-        <div class="vakit-sub">
-          <span>${formatDateTime(item.lastAt)}</span>
-          <span>%${pct}</span>
-        </div>
-        <div class="vakit-actions">
-          <button class="add" data-add="${v.key}" type="button">+1 Kıldım</button>
-          <button data-undo="${v.key}" type="button">-1 Geri Al</button>
-          <button data-target="${v.key}" type="button">Hedef +1</button>
-        </div>
-      </div>
-    `;
+  document.querySelector(".greeting-guest").textContent=state.name || "Misafir";
+  let total=0;
+  document.getElementById("vakit-list").innerHTML=VAKITLER.map(({key,label})=>{
+    const {done,lastAt}=state.vakit[key];
+    total+=done;
+    const d=lastAt && done ? new Date(lastAt) : null;
+    const day=d && (todayKey(d)===todayKey()?"Bugün":d.toLocaleDateString("tr-TR",{day:"numeric",month:"short",year:"numeric"}));
+    const time=d && d.toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit",hour12:false});
+    return `<div class="vakit-card">
+      <div class="vakit-head"><span class="vakit-name">${label}</span><span class="vakit-count">${done} vakit</span></div>
+      <div class="vakit-sub">${d?`<span class="stamp ${day==="Bugün"?"fresh":""}">${day==="Bugün"?"Bugün işaretlendi":day} • <strong>${time}</strong></span>`:done?"Önceki saat kaydedilmemiş":"Henüz işaretleme yapılmadı"}</div>
+      <div class="vakit-actions"><button class="add" data-add="${key}" type="button">+1 Kıldım</button>
+      <button data-undo="${key}" ${done?"":"disabled"} type="button">−1 Geri al</button></div></div>`;
   }).join("");
-
-  const remaining = Math.max(0, totalTarget - totalDone);
-  const pctTotal = totalTarget > 0 ? Math.min(100, Math.round((totalDone / totalTarget) * 100)) : 0;
-
-  document.getElementById("hero-remaining").textContent = `${remaining} vakit kaldı`;
-  document.getElementById("hero-ratio").textContent = `${totalDone} / ${totalTarget} • Son: ${latestIso ? formatDateTime(latestIso) : "Henüz yok"}`;
-  document.getElementById("hero-fill").style.width = `${pctTotal}%`;
-  document.getElementById("hero-pct").textContent = `%${pctTotal} tamamlandı`;
-  document.getElementById("streak-pill").textContent = `🔥 ${state.streak || 0} gün seri`;
-  document.getElementById("hero-status").textContent =
-    state.lastMarkDate === todayKey() ? "Bugün işaretleme yapıldı" : "Bugün henüz işaretlenmedi";
+  document.getElementById("total").textContent=total+" vakit";
+  document.getElementById("marked-days").textContent=state.streak+" gün";
+  document.getElementById("hero-status").textContent=state.lastMarkDate===todayKey()?"Bugün işaretleme yapıldı":"Bugün henüz işaretleme yok";
+  document.getElementById("btn-daily-undo").disabled=!VAKITLER.every(v=>state.vakit[v.key].done);
 }
+
+function changeMarks(list,add){
+  const now=new Date().toISOString();
+  const today=todayKey();
+  const hadMark=state.lastMarkDate===today;
+  for(const {key} of list){
+    const v=state.vakit[key];
+    if(!v.history) v.history=v.done && v.lastAt?[v.lastAt]:[];
+    if(add){ v.history.push(now); v.done++; }
+    else if(v.done){v.history.pop();v.done--;}
+    v.lastAt=v.history.at(-1)||null;
+  }
+  const latest=VAKITLER.map(v=>state.vakit[v.key]).filter(v=>v.done && v.lastAt).map(v=>v.lastAt).sort().pop();
+  state.lastMarkDate=latest?todayKey(new Date(latest)):null;
+  state.streak=Math.max(0,state.streak+Number(state.lastMarkDate===today)-Number(hadMark));
+  saveState();renderAll();syncPush();
+}
+
 
 document.addEventListener("click", (e) => {
   const tabBtn = e.target.closest(".nav-btn");
@@ -268,48 +239,24 @@ document.addEventListener("click", (e) => {
     return;
   }
 
-  if (e.target.id === "vecize-prev") { state.vecizeOffset -= 1; saveState(); renderVecize(); return; }
-  if (e.target.id === "vecize-next") { state.vecizeOffset += 1; saveState(); renderVecize(); return; }
   if (e.target.id === "dismiss-reminder") { state.reminderDismissedDate = todayKey(); saveState(); renderReminder(); return; }
 
   if (e.target.id === "gender-female") { state.calc.gender = "female"; saveState(); syncCalcUI(); return; }
   if (e.target.id === "gender-male") { state.calc.gender = "male"; saveState(); syncCalcUI(); return; }
 
-  if (e.target.id === "btn-daily-add") {
-    const now = new Date().toISOString();
-    for (const v of VAKITLER) { state.vakit[v.key].done += 1; state.vakit[v.key].lastAt = now; }
-    markStreak(); saveState(); renderAll(); return;
-  }
-  if (e.target.id === "btn-daily-undo") {
-    for (const v of VAKITLER) { state.vakit[v.key].done = Math.max(0, state.vakit[v.key].done - 1); }
-    saveState(); renderAll(); return;
-  }
-
-  const addKey = e.target.dataset.add;
-  if (addKey) { state.vakit[addKey].done += 1; state.vakit[addKey].lastAt = new Date().toISOString(); markStreak(); saveState(); renderAll(); return; }
-  const undoKey = e.target.dataset.undo;
-  if (undoKey) { state.vakit[undoKey].done = Math.max(0, state.vakit[undoKey].done - 1); saveState(); renderAll(); return; }
-  const targetKey = e.target.dataset.target;
-  if (targetKey) { state.vakit[targetKey].target += 1; saveState(); renderAll(); return; }
-
-  if (e.target.id === "btn-save-targets") {
-    for (const v of VAKITLER) {
-      const inp = document.getElementById(`target-${v.key}`);
-      state.vakit[v.key].target = Math.max(0, Number(inp.value || 0));
-    }
-    saveState(); renderAll();
-    document.querySelector('.nav-btn[data-tab="cetele"]').click();
-    return;
-  }
-
+  const key = e.target.dataset.add || e.target.dataset.undo;
+  const all = ["btn-daily-add","btn-daily-undo"].includes(e.target.id);
+  if (key || all) return changeMarks(all ? VAKITLER : VAKITLER.filter(v=>v.key===key), !!e.target.dataset.add || e.target.id==="btn-daily-add");
   if (e.target.id === "btn-notif-perm" && "Notification" in window) {
-    Notification.requestPermission().then(() => renderReminder());
+    enableNotifications();
     return;
   }
 
   if (e.target.id === "btn-reset-all") {
-    localStorage.removeItem(STORAGE_KEY);
+    if (!confirm("Bu cihazdaki tüm kayıtlar silinsin mi?")) return;
+    document.getElementById("name").value = "";
     state = defaultState();
+    state.reminderEnabled=false;
     saveState();
     syncCalcUI();
     renderAll();
@@ -345,10 +292,77 @@ document.addEventListener("change", (e) => {
   }
 });
 
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js?v=12").catch(() => {}));
+// Sunucu kurulursa HTTPS adresini buraya girin. Sonuna / eklemeyin.
+const PUSH_URL="";
+const byId=id=>document.getElementById(id);
+const worker="serviceWorker" in navigator ? navigator.serviceWorker.register("./sw.js?v=13").then(()=>navigator.serviceWorker.ready).catch(()=>null):Promise.resolve(null);
+let pending=false;
+async function notifyOnce(day){
+  if(pending || !("Notification" in window) || Notification.permission!=="granted" || state.notified===day)return;
+  pending=true;
+  try{
+    const reg=await worker;
+    if(!state.reminderEnabled||state.lastMarkDate===day||state.reminderDismissedDate===day||todayKey()!==day)return;
+    if(reg)await new Promise((resolve,reject)=>{
+      const channel=new MessageChannel();
+      const timer=setTimeout(reject,10000);
+      channel.port1.onmessage=e=>{clearTimeout(timer);e.data?resolve():reject();};
+      reg.active.postMessage({type:"remind",day},[channel.port2]);
+    });
+    else new Notification("Mina Namaz",{body:"Bugün işaretle yapmayı unuttun galiba 🌸",tag:"mina-"+day});
+    state.notified=day; saveState();
+  }catch{byId("notif-status").textContent="Sistem bildirimi gösterilemedi."}
+  finally{pending=false;}
 }
+let updates=Promise.resolve();
+function syncPush(){
+  updates=updates.then(async()=>{
+    const reg=await worker;
+    if(!reg)return;
+    const skip=state.lastMarkDate===todayKey() || state.reminderDismissedDate===todayKey();
+    const cache=await caches.open("mina-settings-"+reg.scope);
+    await cache.put("./reminder-state",new Response(JSON.stringify({enabled:state.reminderEnabled,skip:skip?todayKey():null})));
+    if(!PUSH_URL || !reg.pushManager)return;
+    const sub=await reg.pushManager.getSubscription();
+    if(!sub)return;
+    const enabled=state.reminderEnabled && Notification.permission==="granted";
+    const r=await fetch(PUSH_URL+"/sync",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sub,enabled,zone:Intl.DateTimeFormat().resolvedOptions().timeZone,skip:skip?todayKey():null}),signal:AbortSignal.timeout(12000)});
+    if(!r.ok)throw Error();
+    byId("delivery").textContent=enabled?"Kapalıyken bildirim etkin.":"Bildirimler kapalı.";
+  }).catch(()=>{if(PUSH_URL)byId("delivery").textContent="Sunucuya ulaşılamadı. Bağlantını kontrol et."});
+}
+async function enableNotifications(){
+  try{
+    const permission=await Notification.requestPermission();
+    renderReminder();
+    if(permission!=="granted"||!PUSH_URL)return;
+    const reg=await worker;
+    if(!await reg.pushManager.getSubscription()){
+      const r=await fetch(PUSH_URL+"/key");
+      if(!r.ok)throw Error();
+      await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:await r.text()});
+    }
+    syncPush();
+  }catch{byId("delivery").textContent="Bildirimler etkinleştirilemedi. Cihaz izinlerini kontrol et."}
+}
+byId("name").value=state.name;
+byId("profile").onsubmit=e=>{
+  e.preventDefault();state.name=byId("name").value.trim();saveState();renderAll();
+  byId("saved").textContent="Kaydedildi.";
+};
+if(PUSH_URL)byId("delivery").textContent="Kapalıyken bildirim için izin verdiğinde bildirim aboneliğin, saat dilimin ve bugün hatırlatma gerekip gerekmediği sunucuya gönderilir.";
+byId("toggle-reminder").addEventListener("change",()=>queueMicrotask(()=>setTimeout(syncPush,0)));
+byId("dismiss-reminder").onclick=()=>setTimeout(syncPush,0);
+byId("btn-reset-all").onclick=()=>setTimeout(syncPush,0);
+let day=todayKey();
+function refresh(){
+  if(day!==todayKey()){day=todayKey();renderAll();syncPush();}
+  else renderReminder();
+}
+function tick(){refresh();setTimeout(tick,60000-Date.now()%60000);}
+window.addEventListener("focus",refresh);
+window.addEventListener("online",syncPush);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh();});
+window.addEventListener("storage",e=>{if(e.key===STORAGE_KEY){state=loadState();byId("name").value=state.name;renderAll();syncCalcUI();}});
+buildDateSelects();syncCalcUI();renderAll();syncPush();tick();
 
-buildDateSelects();
-syncCalcUI();
-renderAll();
