@@ -4,26 +4,24 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Mina Namaz</title>
-  <meta name="application-name" content="Mina Namaz" />
-  <meta name="apple-mobile-web-app-title" content="Mina Namaz" />
-  <meta name="theme-color" content="#7A1E43" />
+  <meta name="theme-color" content="#7E012D" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,500&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="manifest" href="/manifest.json?v=3" />
-  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=3" />
-  <link rel="apple-touch-icon" sizes="192x192" href="/icon-192.png?v=3" />
-  <link rel="stylesheet" href="/styles.css?v=3" />
+  <link rel="manifest" href="./manifest.json?v=12" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=12" />
+  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png?v=12" />
+  <link rel="stylesheet" href="./styles.css?v=12" />
 </head>
 <body>
   <div class="wrap">
     <div class="topbar">
-      <div class="brand-wordmark">Mina</div>
+      <div class="brand-wordmark">Mina Namaz</div>
       <div class="topbar-tag">Çetele</div>
     </div>
 
     <div class="greeting-box">
-      <img class="brand-mini" src="/icon-192.png?v=3" alt="Mina Namaz" />
+      <img class="brand-mini" src="./logo.svg?v=12" alt="Mina Namaz" />
       <div>
         <h1 class="greeting-title">Selamünaleyküm <span class="greeting-guest">Misafir</span></h1>
         <p class="greeting-sub">Çeteleni doldurmak bir dakikanı bile almaz 🌸</p>
@@ -40,8 +38,8 @@
         <div class="vecize-top">
           <span class="vecize-badge">Günün Vecizesi</span>
           <div class="vecize-nav">
-            <button id="vecize-prev" type="button" aria-label="Önceki">‹</button>
-            <button id="vecize-next" type="button" aria-label="Sonraki">›</button>
+            <button id="vecize-prev" type="button" aria-label="Önceki vecize">‹</button>
+            <button id="vecize-next" type="button" aria-label="Sonraki vecize">›</button>
           </div>
         </div>
         <p id="vecize-text" class="vecize-text"></p>
@@ -57,9 +55,7 @@
           </div>
           <div id="streak-pill" class="streak-pill">🔥 0 gün seri</div>
         </div>
-        <div class="progress-track">
-          <div id="hero-fill" class="progress-fill"></div>
-        </div>
+        <div class="progress-track"><div id="hero-fill" class="progress-fill"></div></div>
         <div class="hero-bottom">
           <span id="hero-pct">%0 tamamlandı</span>
           <span id="hero-status">Bugün henüz işaretlenmedi</span>
@@ -76,22 +72,59 @@
 
     <section id="tab-hesap" class="hidden">
       <div class="card">
-        <h2 style="margin:0 0 12px;font-size:1.1rem;">Kaza Hesaplayıcı</h2>
+        <h2 class="section-title">Kaza Namazı Hesaplayıcı</h2>
+        <p class="section-sub">Tarih alanlarını boş bırakıp Gün / Ay / Yıl olarak kendin seçebilirsin.</p>
+
+        <div class="gender-switch" role="group" aria-label="Cinsiyet seçimi">
+          <button id="gender-female" class="gender-btn active" type="button">Kadın</button>
+          <button id="gender-male" class="gender-btn" type="button">Erkek</button>
+        </div>
+
+        <div class="date-block">
+          <div class="field-label">Kaza Namazına Başlama Tarihi</div>
+          <div class="dmy-grid">
+            <select id="start-day" aria-label="Başlama Günü"></select>
+            <select id="start-month" aria-label="Başlama Ayı"></select>
+            <select id="start-year" aria-label="Başlama Yılı"></select>
+          </div>
+        </div>
+
+        <div class="date-block">
+          <div class="field-label">Kaza Namazı Bitiş Tarihi</div>
+          <div class="dmy-grid">
+            <select id="end-day" aria-label="Bitiş Günü"></select>
+            <select id="end-month" aria-label="Bitiş Ayı"></select>
+            <select id="end-year" aria-label="Bitiş Yılı"></select>
+          </div>
+        </div>
+
+        <div id="hayiz-box" class="date-block">
+          <label class="field-label" for="hayiz-days">Aylık Hayız Günü (Her aydan düşülür)</label>
+          <select id="hayiz-days"></select>
+        </div>
+
+        <div id="calc-summary" class="calc-summary">
+          <div><strong>Net Kaza Günü:</strong> <span id="calc-net-days">0 gün</span></div>
+          <div><strong>Düşülen Ay Sayısı:</strong> <span id="calc-months">0 ay</span></div>
+          <div><strong>Toplam Vakit (5 vakit):</strong> <span id="calc-total-vakit">0 vakit</span></div>
+        </div>
+
         <div id="calc-inputs"></div>
+
         <button id="btn-save-targets" class="primary" type="button" style="width:100%;">Hedefi Kaydet ve Çeteleye Yansıt</button>
       </div>
     </section>
 
     <section id="tab-ayar" class="hidden">
       <div class="card">
-        <h2 style="margin:0 0 8px;font-size:1.1rem;">Hatırlatıcı & Misafir Oturumu (v3)</h2>
+        <h2 class="section-title">Hatırlatıcı & Misafir Oturumu</h2>
         <label class="setting-row">
           <span>21:00 işaretleme hatırlatıcısı</span>
           <input id="toggle-reminder" type="checkbox" checked />
         </label>
         <div class="quick-actions" style="margin-bottom:12px;">
           <button id="btn-notif-perm" type="button">Bildirim İzni Ver</button>
-          <span id="notif-status" style="align-self:center;font-size:0.84rem;color:var(--muted);">Tarayıcı kontrolü</span>
+          <span id="notif-status" class="notif-status">Tarayıcı kontrolü</span>
         </div>
         <button id="btn-reset-all" type="button">Misafir Verisini Sıfırla</button>
       </div>
@@ -103,7 +136,6 @@
     <button class="nav-btn" data-tab="hesap" type="button">Hesaplayıcı</button>
     <button class="nav-btn" data-tab="ayar" type="button">Ayarlar</button>
   </nav>
-
-  <script src="/app.js?v=3"></script>
+  <script src="./app.js?v=12"></script>
 </body>
 </html>

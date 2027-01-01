@@ -1,32 +1,27 @@
-const CACHE_NAME = "mina-namaz-v3";
+const CACHE_NAME = "mina-namaz-v12";
 const ASSETS = [
-  "/",
-  "/index.html?v=3",
-  "/styles.css?v=3",
-  "/app.js?v=3",
-  "/manifest.json?v=3",
-  "/icon-192.png?v=3",
-  "/icon-512.png?v=3"
+  "./",
+  "./?v=10",
+  "./logo.svg?v=12",
+  "./index.html?v=12",
+  "./styles.css?v=12",
+  "./app.js?v=12",
+  "./manifest.json?v=12",
+  "./icon-192.png?v=12",
+  "./icon-512.png?v=12"
 ];
-
-self.addEventListener("install", (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
-  );
+self.addEventListener("install", (e) => {
+  e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(ASSETS)));
   self.skipWaiting();
 });
-
-self.addEventListener("activate", (event) => {
-  event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+self.addEventListener("activate", (e) => {
+  e.waitUntil(
+    caches.keys().then((ks) =>
+      Promise.all(ks.filter((k) => k.startsWith("mina-namaz-") && k !== CACHE_NAME).map((k) => caches.delete(k)))
     )
   );
   self.clients.claim();
 });
-
-self.addEventListener("fetch", (event) => {
-  event.respondWith(
-    caches.match(event.request).then((cached) => cached || fetch(event.request))
-  );
+self.addEventListener("fetch", (e) => {
+  e.respondWith(caches.match(e.request).then((r) => r || fetch(e.request)));
 });
