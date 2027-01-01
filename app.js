@@ -3,11 +3,12 @@ const VAKITLER = [
   { key: "ogle", label: "Öğle" },
   { key: "ikindi", label: "İkindi" },
   { key: "aksam", label: "Akşam" },
-  { key: "yatsi", label: "Yatsı" }
+  { key: "yatsi", label: "Yatsı" },
+  { key: "vitir", label: "Vitir" }
 ];
 
 const VECIZELER = [
-  { text: "“Cesed-i insan; havaya, suya, gıdaya muhtaç olduğu gibi, ruh-u insan da namaza muhtaçtır.”", source: "Sözler, Dokuzuncu Söz" },
+  { text: "“Cesed-i insan; havaya, suya, gıdaya muhtaç olduğu gibi, ruh-u insan da namaza muhtaçtır.”", source: "Sözler, Fihrist, Dokuzuncu Söz" },
   { text: "“Namaz, kalbin gıdası ve ruhun miracıdır; vaktinde kılınan her namaz ömre bereket katar.”", source: "Namazın Ehemmiyeti" },
   { text: "“İnsan şu âlemde misafirdir; namaz ise o misafirin Sahibine arz-ı şükranıdır.”", source: "Sözler" },
   { text: "“Bir dakikalık tefekkür ve vaktinde kılınan bir vakit namaz, gafletin ağırlığını dağıtır.”", source: "Mektubat" },
@@ -79,7 +80,9 @@ function loadState() {
 }
 
 let state = loadState();
+let cloudSession=window.MINA_FIREBASE?{blocked:true,save(){}}:null;
 function saveState() {
+  if(cloudSession){cloudSession.save();return;}
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
 }
 
@@ -126,7 +129,8 @@ function computeCalcDays() {
   if (!s || !e || e < s) {
     return { rawDays: 0, monthsCount: 0, hayizDeduction: 0, netDays: 0 };
   }
-  const rawDays = Math.floor((e - s) / 86400000) + 1;
+  const dateNumber = d => Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()) / 86400000;
+  const rawDays = dateNumber(e) - dateNumber(s) + 1;
   const monthsCount = Math.max(1, Math.round(rawDays / 30.4375));
   const hayizDays = state.calc.gender === "female" ? Number(state.calc.hayizDays || 0) : 0;
   const hayizDeduction = Math.min(rawDays, hayizDays * monthsCount);
@@ -149,14 +153,24 @@ function syncCalcUI() {
   document.getElementById("hayiz-days").value = String(state.calc.hayizDays || 0);
 
   const res = computeCalcDays();
+  const complete = [state.calc.start,state.calc.end].every(p=>p.day && p.month && p.year);
+  document.getElementById("open-chart").disabled = !res.netDays;
+  document.getElementById("calc-note").textContent = !complete ? "Başlangıç ve bitiş tarihlerini seç." :
+    !res.rawDays ? "Tarihleri kontrol et. Bitiş tarihi başlangıçtan önce olamaz." :
+    !res.netDays ? "Düşülen günlerden sonra hesaplanacak vakit kalmadı." : "";
+  renderProgress();
   document.getElementById("calc-net-days").textContent = `${res.netDays} gün`;
   document.getElementById("calc-months").textContent = `${res.monthsCount} ay`;
-  document.getElementById("calc-total-vakit").textContent = `${res.netDays * 5} vakit`;
+  document.getElementById("calc-total-vakit").textContent = `${res.netDays * VAKITLER.length} vakit`;
 
 }
 
+const startKey = "mina_vecize_ilk_gun";
+const firstDay = Number(localStorage.getItem(startKey)) || dayIndexSinceEpoch();
+localStorage.setItem(startKey, String(firstDay));
+
 function renderVecize() {
-  const idx = dayIndexSinceEpoch() % VECIZELER.length;
+  const idx = Math.max(0, dayIndexSinceEpoch() - (state.quoteStart ?? firstDay)) % VECIZELER.length;
   const item = VECIZELER[idx];
   document.getElementById("vecize-text").textContent = item.text;
   document.getElementById("vecize-source").textContent = item.source;
@@ -185,25 +199,45 @@ function renderReminder() {
   }
 }
 
+function renderProgress(){
+  const days=computeCalcDays().netDays;
+  const total=days*VAKITLER.length;
+  const counts=VAKITLER.map(v=>Number(state.vakit[v.key].done)||0);
+  const marked=counts.reduce((sum,n)=>sum+n,0);
+  const done=counts.reduce((sum,n)=>sum+Math.min(n,days),0);
+  byId("progress-box").hidden=!total;
+  byId("summary-label").textContent=total?"Toplam kaza ilerlemesi":"Toplam kılınan kaza namazı";
+  byId("total").textContent=total?done+" / "+total+" vakit":marked+" vakit";
+  if(!total)return;
+  const pct=100*done/total;
+  const formatted=pct>0&&pct<.01?"%0,01’den az":pct>99.99&&pct<100?"%99,99’dan fazla":"%"+pct.toLocaleString("tr-TR",{maximumFractionDigits:2});
+  byId("percent").textContent=formatted+" tamamlandı";
+  byId("meter-fill").style.width=pct+"%";
+  byId("meter-fill").style.minWidth=done?"2px":"0";
+  byId("remaining").textContent=done===total?"✓ Tümü tamamlandı":(total-done)+" vakit kaldı";
+  byId("extra-marks").hidden=marked===done;
+  byId("extra-marks").textContent=(marked-done)+" ek işaretleme saklandı. Her vakit için en fazla "+days+" gün sayılır.";
+}
+
 function renderAll() {
   renderVecize();
   renderReminder();
 
   document.querySelector(".greeting-guest").textContent=state.name || "Misafir";
-  let total=0;
+  const days=computeCalcDays().netDays;
   document.getElementById("vakit-list").innerHTML=VAKITLER.map(({key,label})=>{
     const {done,lastAt}=state.vakit[key];
-    total+=done;
+
     const d=lastAt && done ? new Date(lastAt) : null;
     const day=d && (todayKey(d)===todayKey()?"Bugün":d.toLocaleDateString("tr-TR",{day:"numeric",month:"short",year:"numeric"}));
     const time=d && d.toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit",hour12:false});
     return `<div class="vakit-card">
-      <div class="vakit-head"><span class="vakit-name">${label}</span><span class="vakit-count">${done} vakit</span></div>
+      <div class="vakit-head"><span class="vakit-name">${label}</span><span class="vakit-count">${Number(done)}${days?" / "+days:" vakit"}</span></div>
       <div class="vakit-sub">${d?`<span class="stamp ${day==="Bugün"?"fresh":""}">${day==="Bugün"?"Bugün işaretlendi":day} • <strong>${time}</strong></span>`:done?"Önceki saat kaydedilmemiş":"Henüz işaretleme yapılmadı"}</div>
       <div class="vakit-actions"><button class="add" data-add="${key}" type="button">+1 Kıldım</button>
       <button data-undo="${key}" ${done?"":"disabled"} type="button">−1 Geri al</button></div></div>`;
   }).join("");
-  document.getElementById("total").textContent=total+" vakit";
+  renderProgress();
   document.getElementById("marked-days").textContent=state.streak+" gün";
   document.getElementById("hero-status").textContent=state.lastMarkDate===todayKey()?"Bugün işaretleme yapıldı":"Bugün henüz işaretleme yok";
   document.getElementById("btn-daily-undo").disabled=!VAKITLER.every(v=>state.vakit[v.key].done);
@@ -228,6 +262,7 @@ function changeMarks(list,add){
 
 
 document.addEventListener("click", (e) => {
+  if(e.target.id==="open-chart"){document.querySelector('[data-tab="cetele"]').click();window.scrollTo(0,0);return;}
   const tabBtn = e.target.closest(".nav-btn");
   if (tabBtn) {
     const tab = tabBtn.dataset.tab;
@@ -236,6 +271,7 @@ document.addEventListener("click", (e) => {
     document.getElementById("tab-hesap").classList.toggle("hidden", tab !== "hesap");
     document.getElementById("tab-ayar").classList.toggle("hidden", tab !== "ayar");
     if (tab === "hesap") syncCalcUI();
+    if (tab === "cetele") renderAll();
     return;
   }
 
@@ -253,7 +289,7 @@ document.addEventListener("click", (e) => {
   }
 
   if (e.target.id === "btn-reset-all") {
-    if (!confirm("Bu cihazdaki tüm kayıtlar silinsin mi?")) return;
+    if (cloudSession || !confirm("Bu cihazdaki misafir kayıtları silinsin mi?")) return;
     document.getElementById("name").value = "";
     state = defaultState();
     state.reminderEnabled=false;
@@ -295,10 +331,10 @@ document.addEventListener("change", (e) => {
 // Sunucu kurulursa HTTPS adresini buraya girin. Sonuna / eklemeyin.
 const PUSH_URL="";
 const byId=id=>document.getElementById(id);
-const worker="serviceWorker" in navigator ? navigator.serviceWorker.register("./sw.js?v=13").then(()=>navigator.serviceWorker.ready).catch(()=>null):Promise.resolve(null);
+const worker="serviceWorker" in navigator ? navigator.serviceWorker.register("./sw.js?v=18").then(()=>navigator.serviceWorker.ready).catch(()=>null):Promise.resolve(null);
 let pending=false;
 async function notifyOnce(day){
-  if(pending || !("Notification" in window) || Notification.permission!=="granted" || state.notified===day)return;
+  if(cloudSession?.blocked || pending || !("Notification" in window) || Notification.permission!=="granted" || state.notified===day)return;
   pending=true;
   try{
     const reg=await worker;
@@ -347,8 +383,8 @@ async function enableNotifications(){
 }
 byId("name").value=state.name;
 byId("profile").onsubmit=e=>{
-  e.preventDefault();state.name=byId("name").value.trim();saveState();renderAll();
-  byId("saved").textContent="Kaydedildi.";
+  e.preventDefault();state.name=byId("name").value.trim();state.surname=byId("surname").value.trim();saveState();renderAll();
+  if(!cloudSession)byId("saved").textContent="Kaydedildi.";
 };
 if(PUSH_URL)byId("delivery").textContent="Kapalıyken bildirim için izin verdiğinde bildirim aboneliğin, saat dilimin ve bugün hatırlatma gerekip gerekmediği sunucuya gönderilir.";
 byId("toggle-reminder").addEventListener("change",()=>queueMicrotask(()=>setTimeout(syncPush,0)));
@@ -363,6 +399,9 @@ function tick(){refresh();setTimeout(tick,60000-Date.now()%60000);}
 window.addEventListener("focus",refresh);
 window.addEventListener("online",syncPush);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh();});
-window.addEventListener("storage",e=>{if(e.key===STORAGE_KEY){state=loadState();byId("name").value=state.name;renderAll();syncCalcUI();}});
-buildDateSelects();syncCalcUI();renderAll();syncPush();tick();
+window.addEventListener("storage",e=>{if(!cloudSession && e.key===STORAGE_KEY){state=loadState();byId("name").value=state.name;renderAll();syncCalcUI();}});
+buildDateSelects();syncCalcUI();if(!window.MINA_FIREBASE){renderAll();syncPush();}tick();
+
+
+
 

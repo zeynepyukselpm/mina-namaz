@@ -1,15 +1,20 @@
-const CACHE_NAME = "mina-namaz-v13";
+const CACHE_NAME = "mina-namaz-v18";
 const ASSETS = [
   "./",
   "./DancingScript.ttf",
   "./?v=10",
-  "./logo.svg?v=13",
-  "./index.html?v=13",
-  "./styles.css?v=13",
-  "./app.js?v=13",
-  "./manifest.json?v=13",
-  "./icon-192.png?v=13",
-  "./icon-512.png?v=13"
+  "./logo.svg?v=18",
+  "./index.html?v=18",
+  "./styles.css?v=18",
+  "./firebase-app.js?v=18",
+  "./firebase-auth.js?v=18",
+  "./firebase-firestore.js?v=18",
+  "./firebase-config.js?v=18",
+  "./app.js?v=18",
+  "./account.js?v=18",
+  "./manifest.json?v=18",
+  "./icon-192.png?v=18",
+  "./icon-512.png?v=18"
 ];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(ASSETS)));
@@ -24,6 +29,7 @@ self.addEventListener("activate", (e) => {
   self.clients.claim();
 });
 self.addEventListener("fetch", (e) => {
+  if(new URL(e.request.url).pathname.endsWith("/firebase-config.js")){e.respondWith(fetch(e.request,{cache:"no-store"}).then(async r=>{if(r.ok)await (await caches.open(CACHE_NAME)).put(e.request,r.clone());return r;}).catch(()=>caches.match(e.request)));return;}
   e.respondWith(caches.open(CACHE_NAME).then(cache=>cache.match(e.request)).then((r) => r || fetch(e.request)));
 });
 
@@ -37,7 +43,7 @@ function remind(day,local=false){
     const settings=await (await cache.match("./reminder-state"))?.json();
     if(!local && settings && (!settings.enabled||settings.skip===day))return;
     if(await (await cache.match("./last-notice"))?.text()===day)return;
-    await self.registration.showNotification("Mina Namaz",{body:"Bugün işaretle yapmayı unuttun galiba 🌸",icon:"./icon-192.png?v=13",tag:"mina-"+day});
+    await self.registration.showNotification("Mina Namaz",{body:"Bugün işaretle yapmayı unuttun galiba 🌸",icon:"./icon-192.png?v=18",tag:"mina-"+day});
     await cache.put("./last-notice",new Response(day));
   });
   return queue;
@@ -48,4 +54,7 @@ self.addEventListener("notificationclick",e=>{
   e.notification.close();
   e.waitUntil(clients.matchAll({type:"window"}).then(list=>list.length?list[0].focus():clients.openWindow(self.registration.scope)));
 });
+
+
+
 

@@ -101,7 +101,7 @@ body {
 }
 .vecize-source { margin: 8px 0 0; font-size: 0.8rem; color: var(--muted); text-align: right; }
 .hero-card {
-  background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%);
+  background: linear-gradient(135deg, #e27a5f 0%, #b63866 56%, #601735 100%);
   color: #fff;
   border-radius: 20px;
   padding: 18px;
@@ -244,3 +244,25 @@ button:disabled{opacity:.52;cursor:default}
 .stamp strong{color:inherit;font-size:inherit}
 .vakit-actions button{font-size:.91rem;border-radius:14px}
 .vakit-actions .add{background:#e1efdd;border-color:#c9dfc2;color:#274d35}
+
+#account label{font-size:.86rem;font-weight:700;display:block}
+#account input,#surname{width:100%;min-width:0;padding:11px;border:1px solid var(--border);border-radius:10px;font:inherit;font-size:16px;font-weight:400;color:var(--ink);margin:5px 0 12px}
+#surname{margin:0}
+#account-msg,#account-email,#sync-status{font-size:.86rem;line-height:1.5;overflow-wrap:anywhere}
+#account-msg{color:var(--muted)}
+#account .primary{width:100%;margin-top:6px}
+.text-btn{background:none;border:none;color:var(--accent);padding:12px 0 4px;font-weight:700;margin-right:12px}
+#sync-status{color:var(--accent);background:var(--soft);padding:10px 14px;border-radius:12px;margin-bottom:12px}
+#member strong{display:block}
+#profile:has(#surname:not([hidden])) .name-row{display:grid;grid-template-columns:1fr 1fr}
+#profile:has(#surname:not([hidden])) button{grid-column:1/-1}
+[hidden]{display:none!important}
+
+.meter{height:9px;background:#ffffff45;border-radius:10px;overflow:hidden;margin:14px 0 8px}
+#meter-fill{background:white;height:100%;border-radius:inherit;transition:width .2s}
+.meter-info{display:flex;justify-content:space-between;flex-wrap:wrap;gap:5px;font-size:.86rem}
+#extra-marks{font-size:.8rem;margin-top:6px}
+#open-chart{width:100%}
+#calc-note:empty{display:none}
+.hero-main{font-size:clamp(1.28rem,6vw,1.65rem);font-variant-numeric:tabular-nums}
+.hero-top{flex-wrap:wrap}

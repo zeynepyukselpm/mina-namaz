@@ -8,10 +8,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,500&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="manifest" href="./manifest.json?v=13" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=13" />
-  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png?v=13" />
-  <link rel="stylesheet" href="./styles.css?v=13" />
+  <link rel="manifest" href="./manifest.json?v=18" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=18" />
+  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png?v=18" />
+  <link rel="stylesheet" href="./styles.css?v=18" />
 </head>
 <body>
   <div class="wrap">
@@ -21,13 +21,14 @@
     </div>
 
     <div class="greeting-box">
-      <img class="brand-mini" src="./logo.svg?v=13" alt="Mina Namaz" />
+      <img class="brand-mini" src="./logo.svg?v=18" alt="Mina Namaz" />
       <div>
         <h1 class="greeting-title">Selamünaleyküm <span class="greeting-guest">Misafir</span></h1>
         <p class="greeting-sub">Çeteleni doldurmak bir dakikanı bile almaz 🌸</p>
       </div>
     </div>
 
+    <div id="sync-status" role="status" hidden></div>
     <div id="reminder-banner" class="reminder-banner hidden">
       <span>Bugün işaretle yapmayı unuttun galiba 🌸</span>
       <button id="dismiss-reminder" type="button">Kapat</button>
@@ -46,13 +47,23 @@
       <div class="hero-card">
         <div class="hero-top">
           <div>
-            <div class="hero-label">Toplam kılınan kaza namazı</div><div class="hero-main" id="total"></div></div><span class="streak-pill" id="marked-days"></span></div><div class="hero-meta"><span id="hero-status">Bugün henüz işaretlenmedi</span>
+            <div class="hero-label" id="summary-label">Toplam kılınan kaza namazı</div>
+            <div class="hero-main" id="total" aria-live="polite"></div>
+          </div>
+          <span class="streak-pill" id="marked-days"></span>
+        </div>
+        <div id="progress-box" hidden>
+          <div class="meter"><div id="meter-fill"></div></div>
+          <div class="meter-info"><strong id="percent"></strong><span id="remaining"></span></div>
+          <div id="extra-marks" hidden></div>
+        </div>
+        <div class="hero-meta"><span id="hero-status">Bugün henüz işaretlenmedi</span>
         </div>
       </div>
 
       <div class="quick-actions">
-        <button id="btn-daily-add" class="ok-btn" type="button">✓ 5 vakti işaretle</button>
-        <button id="btn-daily-undo" type="button">5 vakti geri al</button>
+        <button id="btn-daily-add" class="ok-btn" type="button">✓ 6 vakti işaretle</button>
+        <button id="btn-daily-undo" type="button">6 vakti geri al</button>
       </div>
 
       <main id="vakit-list"></main>
@@ -61,7 +72,7 @@
     <section id="tab-hesap" class="hidden">
       <div class="card">
         <h2 class="section-title">Kaza Namazı Hesaplayıcı</h2>
-        <p class="section-sub">Tarih alanlarını boş bırakıp Gün / Ay / Yıl olarak kendin seçebilirsin.</p>
+        <p class="section-sub">Her net gün için Sabah, Öğle, İkindi, Akşam, Yatsı ve Vitir sayılır. Sonuç çetelene otomatik yansır.</p>
 
         <div class="gender-switch" role="group" aria-label="Cinsiyet seçimi">
           <button id="gender-female" class="gender-btn active" type="button">Kadın</button>
@@ -94,25 +105,53 @@
         <div id="calc-summary" class="calc-summary">
           <div><strong>Net Kaza Günü:</strong> <span id="calc-net-days">0 gün</span></div>
           <div><strong>Düşülen Ay Sayısı:</strong> <span id="calc-months">0 ay</span></div>
-          <div><strong>Toplam Vakit (5 vakit):</strong> <span id="calc-total-vakit">0 vakit</span></div>
+          <div><strong>Toplam Vakit (6 vakit):</strong> <span id="calc-total-vakit">0 vakit</span></div>
         </div>
+        <p id="calc-note" class="section-sub" role="status"></p>
+        <button type="button" class="primary" id="open-chart">Çetelede gör</button>
 
 
       </div>
     </section>
 
     <section id="tab-ayar" class="hidden">
+      <div class="card" id="account">
+        <h2 class="section-title">Hesabım</h2>
+        <p id="account-msg" role="status">Hesap bağlantısı kontrol ediliyor…</p>
+        <form id="login" hidden>
+          <div class="gender-switch">
+            <button type="button" id="signin" class="gender-btn active">Giriş yap</button>
+            <button type="button" id="signup" class="gender-btn">Kayıt ol</button>
+          </div>
+          <div id="identity" hidden>
+            <label>Ad<input id="first" maxlength="36" autocomplete="given-name"></label>
+            <label>Soyad<input id="last" maxlength="48" autocomplete="family-name"></label>
+          </div>
+          <label>E-posta<input id="email" type="email" required autocomplete="email"></label>
+          <label>Şifre<input id="password" type="password" minlength="8" required autocomplete="current-password"></label>
+          <p class="section-sub">Eşitleme için adın, soyadın, e-postan, çetelen ve hesaplayıcı bilgilerin Firebase’de saklanır. Misafir kayıtları bu cihazda kalır.</p>
+          <button class="primary" id="submit-auth">Giriş yap</button>
+          <button type="button" class="text-btn" id="forgot">Şifremi unuttum</button>
+        </form>
+        <div id="member" hidden>
+          <strong id="account-email"></strong>
+          <button id="verify" class="text-btn" hidden>Doğrulama e-postasını tekrar gönder</button>
+          <button id="check" class="primary" hidden>E-postamı doğruladım</button>
+          <button id="logout" class="text-btn">Çıkış yap</button>
+        </div>
+      </div>
+
       <div class="card">
-        <h2 class="section-title">Profil</h2><form id="profile"><label class="field-label" for="name">Adın</label><div class="name-row"><input id="name" maxlength="36" autocomplete="given-name" placeholder="Misafir"><button class="primary">Kaydet</button></div><p id="saved" class="section-sub" role="status">Adını boş bırakırsan Misafir olarak görünürsün.</p></form></div><div class="card"><h2 class="section-title">Hatırlatıcı</h2>
+        <h2 class="section-title">Profil</h2><form id="profile"><label class="field-label" for="name">Adın</label><div class="name-row"><input id="name" maxlength="36" autocomplete="given-name" placeholder="Misafir"><input hidden id="surname" aria-label="Soyad" maxlength="48" placeholder="Soyad" autocomplete="family-name"><button class="primary">Kaydet</button></div><p id="saved" class="section-sub" role="status">Adını boş bırakırsan Misafir olarak görünürsün.</p></form></div><div class="card"><h2 class="section-title">Hatırlatıcı</h2>
         <label class="setting-row">
           <span>21:00 işaretleme hatırlatıcısı</span>
           <input id="toggle-reminder" type="checkbox" checked />
         </label>
         <div class="quick-actions" style="margin-bottom:12px;">
           <button id="btn-notif-perm" type="button">Bildirim İzni Ver</button>
-          <span id="notif-status" class="notif-status" class="notif-status">Tarayıcı kontrolü</span>
+          <span id="notif-status" class="notif-status">Tarayıcı kontrolü</span>
         </div>
-        <p class="section-sub" id="delivery">Uygulama açıkken çalışır. Saat 21.00’den sonra açarsan hatırlatmayı o zaman görürsün.</p><button id="btn-reset-all" type="button">Tüm verileri sıfırla</button>
+        <p class="section-sub" id="delivery">Uygulama açıkken çalışır. Saat 21.00’den sonra açarsan hatırlatmayı o zaman görürsün.</p><button id="btn-reset-all" type="button">Misafir kayıtlarını sıfırla</button>
       </div>
     </section>
   </div>
@@ -122,6 +161,13 @@
     <button class="nav-btn" data-tab="hesap" type="button">Hesaplayıcı</button>
     <button class="nav-btn" data-tab="ayar" type="button">Ayarlar</button>
   </nav>
-  <script src="./app.js?v=13"></script>
+  <script src="./firebase-app.js?v=18"></script>
+  <script src="./firebase-auth.js?v=18"></script>
+  <script src="./firebase-firestore.js?v=18"></script>
+  <script src="./firebase-config.js?v=18"></script>
+  <script src="./app.js?v=18"></script>
+  <script src="./account.js?v=18"></script>
 </body>
 </html>
+
+
