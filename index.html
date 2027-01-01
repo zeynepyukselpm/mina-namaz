@@ -7,6 +7,9 @@
   <meta name="application-name" content="Mina Namaz" />
   <meta name="apple-mobile-web-app-title" content="Mina Namaz" />
   <meta name="theme-color" content="#7A1E43" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,500&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="manifest" href="/manifest.json?v=3" />
   <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=3" />
   <link rel="apple-touch-icon" sizes="192x192" href="/icon-192.png?v=3" />
@@ -14,18 +17,93 @@
 </head>
 <body>
   <div class="wrap">
-    <header class="header">
-      <img class="brand-icon" src="/icon-192.png?v=3" alt="Mina Namaz" />
-      <div>
-        <h1>Mina Namaz</h1>
-        <p id="greeting" class="greeting">Selamünaleyküm Misafir</p>
-      </div>
-    </header>
-    <main id="vakit-list"></main>
-    <div class="reset-row">
-      <button id="reset-guest" type="button">Misafir Verisini Sıfırla</button>
+    <div class="topbar">
+      <div class="brand-wordmark">Mina</div>
+      <div class="topbar-tag">Çetele</div>
     </div>
+
+    <div class="greeting-box">
+      <img class="brand-mini" src="/icon-192.png?v=3" alt="Mina Namaz" />
+      <div>
+        <h1 class="greeting-title">Selamünaleyküm <span class="greeting-guest">Misafir</span></h1>
+        <p class="greeting-sub">Çeteleni doldurmak bir dakikanı bile almaz 🌸</p>
+      </div>
+    </div>
+
+    <div id="reminder-banner" class="reminder-banner hidden">
+      <span>Bugün işaretleme yapmayı unuttun galiba 🌸</span>
+      <button id="dismiss-reminder" type="button">Kapat</button>
+    </div>
+
+    <section id="tab-cetele">
+      <div class="card">
+        <div class="vecize-top">
+          <span class="vecize-badge">Günün Vecizesi</span>
+          <div class="vecize-nav">
+            <button id="vecize-prev" type="button" aria-label="Önceki">‹</button>
+            <button id="vecize-next" type="button" aria-label="Sonraki">›</button>
+          </div>
+        </div>
+        <p id="vecize-text" class="vecize-text"></p>
+        <p id="vecize-source" class="vecize-source"></p>
+      </div>
+
+      <div class="hero-card">
+        <div class="hero-top">
+          <div>
+            <div class="hero-label">Toplam Kaza İlerlemesi</div>
+            <div id="hero-remaining" class="hero-main">0 vakit kaldı</div>
+            <div id="hero-ratio" class="hero-meta">0 / 0 • Son: Henüz yok</div>
+          </div>
+          <div id="streak-pill" class="streak-pill">🔥 0 gün seri</div>
+        </div>
+        <div class="progress-track">
+          <div id="hero-fill" class="progress-fill"></div>
+        </div>
+        <div class="hero-bottom">
+          <span id="hero-pct">%0 tamamlandı</span>
+          <span id="hero-status">Bugün henüz işaretlenmedi</span>
+        </div>
+      </div>
+
+      <div class="quick-actions">
+        <button id="btn-daily-add" class="ok-btn" type="button">✓ 1 Günlük Kıldım (+1)</button>
+        <button id="btn-daily-undo" type="button">-1 Günlük Geri Al</button>
+      </div>
+
+      <main id="vakit-list"></main>
+    </section>
+
+    <section id="tab-hesap" class="hidden">
+      <div class="card">
+        <h2 style="margin:0 0 12px;font-size:1.1rem;">Kaza Hesaplayıcı</h2>
+        <div id="calc-inputs"></div>
+        <button id="btn-save-targets" class="primary" type="button" style="width:100%;">Hedefi Kaydet ve Çeteleye Yansıt</button>
+      </div>
+    </section>
+
+    <section id="tab-ayar" class="hidden">
+      <div class="card">
+        <h2 style="margin:0 0 8px;font-size:1.1rem;">Hatırlatıcı & Misafir Oturumu (v3)</h2>
+        <label class="setting-row">
+          <span>21:00 işaretleme hatırlatıcısı</span>
+          <input id="toggle-reminder" type="checkbox" checked />
+        </label>
+        <div class="quick-actions" style="margin-bottom:12px;">
+          <button id="btn-notif-perm" type="button">Bildirim İzni Ver</button>
+          <span id="notif-status" style="align-self:center;font-size:0.84rem;color:var(--muted);">Tarayıcı kontrolü</span>
+        </div>
+        <button id="btn-reset-all" type="button">Misafir Verisini Sıfırla</button>
+      </div>
+    </section>
   </div>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="cetele" type="button">Çetele</button>
+    <button class="nav-btn" data-tab="hesap" type="button">Hesaplayıcı</button>
+    <button class="nav-btn" data-tab="ayar" type="button">Ayarlar</button>
+  </nav>
+
   <script src="/app.js?v=3"></script>
 </body>
 </html>
